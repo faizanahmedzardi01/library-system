@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-icon">📚</div>
+      <div><div class="login-title">Library Management System</div><div class="login-sub">College Central Library</div></div>
+    </div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:6px;">Sign In</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1.5rem;">Enter your credentials to continue</p>
+    <div class="login-err" id="loginErr">❌ Invalid username or password</div>
+    <div class="form-group" style="margin-bottom:12px;"><label>Username</label><input type="text" id="loginUser" placeholder="Enter username" autocomplete="username"></div>
+    <div class="form-group" style="margin-bottom:20px;"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">Sign In →</button>
+    <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--text3);">Default admin: <b style="color:var(--cyan)">admin</b> / <b style="color:var(--cyan)">admin123</b></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appRoot" style="display:none;">
+<header>
+  <div class="header-left">
+    <div class="lib-icon">📚</div>
+    <div><div class="header-title">Library Management System</div><div class="header-sub">College Central Library</div></div>
+  </div>
+  <div class="header-right">
+    <div class="header-stats">
+      <div class="hstat"><div class="hstat-num" id="hTotalBooks">0</div><div class="hstat-lbl">Books</div></div>
+      <div class="hstat"><div class="hstat-num" id="hIssued">0</div><div class="hstat-lbl">Issued</div></div>
+      <div class="hstat"><div class="hstat-num" id="hAvail">0</div><div class="hstat-lbl">Available</div></div>
+    </div>
+    <div class="user-badge" onclick="logout()" title="Click to sign out">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div><div class="user-name" id="userName">—</div><div class="user-role-lbl" id="userRoleLbl">—</div></div>
+      <span style="font-size:10px;color:rgba(253,248,240,.4);margin-left:4px;">Sign out</span>
+    </div>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button class="nav-btn active" onclick="showTab('dashboard')" id="tab-dashboard">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="showTab('books')" id="tab-books">📖 Books</button>
+  <button class="nav-btn" onclick="showTab('issue')" id="tab-issue">📤 Issue Book</button>
+  <button class="nav-btn" onclick="showTab('issued')" id="tab-issued">📋 Issued Records</button>
+  <button class="nav-btn" onclick="showTab('search')" id="tab-search">🔍 Search</button>
+  <button class="nav-btn admin-tab" onclick="showTab('admin')" id="tab-admin" style="display:none;">🔐 Admin</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<div class="section active" id="sec-dashboard">
+  <div class="page-title">Dashboard</div><div class="page-sub">Overview of library activity</div>
+  <div class="dash-grid">
+    <div class="dash-card"><div class="dash-icon">📚</div><div class="dash-num" id="dTotalBooks">0</div><div class="dash-lbl">Total Books</div><div class="dash-sub" id="dTotalCopies">0 total copies</div></div>
+    <div class="dash-card"><div class="dash-icon">✅</div><div class="dash-num" id="dAvailable">0</div><div class="dash-lbl">Available</div><div class="dash-sub">Ready to issue</div></div>
+    <div class="dash-card"><div class="dash-icon">📤</div><div class="dash-num" id="dIssued">0</div><div class="dash-lbl">Issued</div><div class="dash-sub">With students</div></div>
+    <div class="dash-card"><div class="dash-icon">⚠️</div><div class="dash-num" id="dOverdue">0</div><div class="dash-lbl">Overdue</div><div class="dash-sub">Past return date</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-head"><div class="card-title">Recent Activity</div></div><div class="card-body"><div id="recentActivity"><div class="tbl-empty"><span class="tbl-empty-icon">🕐</span>No activity yet</div></div></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Overdue Books</div></div><div class="card-body"><div id="overdueList"><div class="tbl-empty"><span class="tbl-empty-icon">🎉</span>No overdue books</div></div></div></div>
+  </div>
+</div>
+
+<!-- BOOKS -->
+<div class="section" id="sec-books">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;">
+    <div><div class="page-title">Book Catalog</div><div class="page-sub">Manage all books in the library</div></div>
+    <button class="btn btn-primary" onclick="openAddBook()">＋ Add Book</button>
+  </div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" id="bookSearch" placeholder="Search by title, author, or ISBN…" oninput="renderBooks()"></div>
+  <div class="tbl-wrap">
+    <div class="tbl-head book-grid"><div>Title / Author</div><div>ISBN</div><div>Genre</div><div>Copies</div><div>Available</div><div>Actions</div></div>
+    <div id="bookList"><div class="tbl-empty"><span class="tbl-empty-icon">📚</span>No books added yet</div></div>
+  </div>
+</div>
+
+<!-- ISSUE -->
+<div class="section" id="sec-issue">
+  <div class="page-title">Issue a Book</div><div class="page-sub">Assign a book to a student</div>
+  <div class="card" style="max-width:640px;">
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Student Name</label><input type="text" id="studentName" placeholder="e.g. Rahul Sharma"></div>
+        <div class="form-group"><label>USN / Student ID</label><input type="text" id="studentUsn" placeholder="e.g. 2KK22CS001"></div>
+        <div class="form-group full">
+          <label>Search &amp; Select Book</label>
+          <div class="bsw">
+            <span class="bsi-icon">🔍</span>
+            <input class="bsi" type="text" id="bookSearchIssue" placeholder="Type book title, author, or genre to search available books…" oninput="filterBDD()" onfocus="openBDD()" autocomplete="off">
+            <div class="bdd" id="bookDrop"></div>
+          </div>
+          <div class="sel-card" id="selCard">
+            <div><div class="sel-title" id="selTitle">—</div><div class="sel-meta" id="selMeta">—</div></div>
+            <button class="sel-clr" onclick="clearSel()" title="Clear">✕</button>
+          </div>
+          <input type="hidden" id="issueBookId">
+        </div>
+        <div class="form-group"><label>Issue Date</label><input type="date" id="issueDate"></div>
+        <div class="form-group"><label>Return Due Date</label><input type="date" id="returnDate"></div>
+      </div>
+      <div style="margin-top:1.25rem;"><button class="btn btn-gold" onclick="issueBook()">📤 Issue Book</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ISSUED -->
+<div class="section" id="sec-issued">
+  <div class="page-title">Issued Records</div><div class="page-sub">All currently issued books</div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" id="issuedSearch" placeholder="Search by student name, USN, or book title…" oninput="renderIssued()"></div>
+  <div class="tbl-wrap">
+    <div class="tbl-head issue-grid"><div>Student</div><div>Book</div><div>Issue Date</div><div>Due Date</div><div>Status</div><div>Action</div></div>
+    <div id="issuedList"><div class="tbl-empty"><span class="tbl-empty-icon">📋</span>No books issued yet</div></div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="section" id="sec-search">
+  <div class="page-title">Search</div><div class="page-sub">Search books or students</div>
+  <div style="display:flex;gap:10px;margin-bottom:1.25rem;">
+    <button class="btn btn-outline" id="sTypeBooks" onclick="setSearchType('books')" style="border-color:var(--amber);color:var(--text);">📖 Books</button>
+    <button class="btn btn-outline" id="sTypeStudents" onclick="setSearchType('students')">🧑‍🎓 Students</button>
+  </div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" id="globalSearch" placeholder="Type to search…" oninput="doSearch()"></div>
+  <div id="searchResults"><div class="tbl-empty"><span class="tbl-empty-icon">🔍</span>Start typing to search</div></div>
+</div>
+
+<!-- ADMIN -->
+<div class="section" id="sec-admin">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+    <div><div class="page-title">Admin Panel</div><div class="page-sub">Manage user accounts and access permissions</div></div>
+    <button class="btn btn-red" onclick="openAddUser()">＋ Add User</button>
+  </div>
+  <div class="admin-banner">
+    <span style="font-size:22px;">🔐</span>
+    <div>
+      <div style="font-size:13px;color:var(--red);font-weight:600;">Admin-only area</div>
+      <div style="font-size:12px;color:rgba(176,58,46,.6);margin-top:2px;">Only admins can create, edit, or delete users. Staff users can only access tabs you grant them.</div>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-head user-grid"><div>Username</div><div>Role</div><div>Tab Access</div><div>Actions</div></div>
+    <div id="userList"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="bookModalTitle">Add New Book</div><button class="modal-close" onclick="closeModal('bookModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Book Title</label><input type="text" id="bTitle" placeholder="e.g. Introduction to Algorithms"></div>
+        <div class="form-group"><label>Author</label><input type="text" id="bAuthor" placeholder="e.g. Thomas H. Cormen"></div>
+        <div class="form-group"><label>ISBN</label><input type="text" id="bIsbn" placeholder="e.g. 978-0262033848"></div>
+        <div class="form-group"><label>Genre / Subject</label>
+          <select id="bGenre"><option>Computer Science</option><option>Mathematics</option><option>Physics</option><option>Electronics</option><option>Mechanical</option><option>Civil</option><option>Literature</option><option>Reference</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Total Copies</label><input type="number" id="bCopies" min="1" value="1"></div>
+        <div class="form-group"><label>Year</label><input type="number" id="bYear" placeholder="e.g. 2022"></div>
+        <div class="form-group full"><label>Publisher (optional)</label><input type="text" id="bPublisher" placeholder="e.g. MIT Press"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('bookModal')">Cancel</button><button class="btn btn-primary" onclick="saveBook()">Save Book</button></div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="userModalTitle">Add User</div><button class="modal-close" onclick="closeModal('userModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Username</label><input type="text" id="uUsername" placeholder="e.g. librarian1"></div>
+        <div class="form-group"><label>Role</label>
+          <select id="uRole" onchange="onRoleChange()"><option value="staff">Staff</option><option value="admin">Admin</option></select>
+        </div>
+        <div class="form-group"><label>Password</label><input type="password" id="uPass" placeholder="Enter password"></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" id="uPass2" placeholder="Re-enter password"></div>
+        <div class="form-group full" id="permGroup">
+          <label>Tab Permissions</label>
+          <div class="perm-grid" id="permGrid"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px;">Tick the tabs this user can access. Admins always have full access.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('userModal')">Cancel</button><button class="btn btn-primary" onclick="saveUser()">Save User</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
